@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navya chat bot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar" class="hidden">
+            <div class="logo">Navya chat bot</div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showView('feed')"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="#" onclick="showView('search')"><i class="fa-solid fa-magnifying-glass"></i> Search</a></li>
+                <li><a href="#" onclick="loadChatView()"><i class="fa-regular fa-paper-plane"></i> Messages</a></li>
+                <li>
+                    <a href="#" onclick="showView('notifications')" style="position: relative;">
+                        <i class="fa-regular fa-heart"></i> Notifications
+                        <span id="notif-badge" class="badge hidden"></span>
+                    </a>
+                </li>
+                <li><a href="#" onclick="showMyProfile()"><i class="fa-regular fa-user"></i> Profile</a></li>
+            </ul>
+            <div style="flex-grow: 1;"></div>
+            <div class="current-user-info" id="current-user-info">
+                <!-- User info will be rendered here -->
+            </div>
+            <button class="logout-btn" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <!-- Auth View -->
+            <div id="auth-view" class="view active">
+                <div class="auth-card">
+                    <div class="logo text-center" style="font-family: 'Brush Script MT', cursive; font-size: 40px; margin-bottom: 20px; color: #000;">Navya chat bot</div>
+                    
+                    <div class="auth-tabs">
+                        <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                        <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form id="login-form" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <input type="text" id="login-username" placeholder="Phone number, username, or email" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" id="login-password" placeholder="Password" required>
+                        </div>
+                        <div id="login-error" class="error-msg"></div>
+                        <button type="submit" class="primary-btn full-width">Log in</button>
+                    </form>
+
+                    <!-- Register Form -->
+                    <form id="register-form" style="display: none;" onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <input type="text" id="reg-username" placeholder="Username" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" id="reg-password" placeholder="Password" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="reg-name" placeholder="Full Name" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="reg-bio" placeholder="Bio (Optional)">
+                        </div>
+                        <div class="form-group">
+                            <input type="url" id="reg-avatar" placeholder="Avatar URL (Optional)">
+                        </div>
+                        <div id="reg-error" class="error-msg"></div>
+                        <button type="submit" class="primary-btn full-width">Sign up</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Feed View -->
+            <div id="feed-view" class="view">
+                <div class="feed-container">
+                    <div class="compose-box">
+                        <div class="compose-header">
+                            <img src="" id="compose-avatar" alt="Avatar">
+                            <textarea id="post-content" placeholder="Share your thoughts..."></textarea>
+                        </div>
+                        <input type="url" id="post-image-url" placeholder="Paste an image URL here..." class="image-input">
+                        <div class="compose-actions">
+                            <button class="primary-btn" onclick="createPost()">Post</button>
+                        </div>
+                    </div>
+
+                    <div id="feed-posts" class="posts-container">
+                        <!-- Posts will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile View -->
+            <div id="profile-view" class="view">
+                <div class="profile-header" id="profile-details">
+                    <!-- Profile details populated here -->
+                </div>
+                <hr style="border: 0; border-top: 1px solid var(--border); margin-bottom: 24px;">
+                <div id="profile-posts" class="posts-grid">
+                    <!-- User's posts populated here -->
+                </div>
+            </div>
+
+            <!-- Search View -->
+            <div id="search-view" class="view">
+                <div class="search-container">
+                    <h2 style="margin-bottom: 20px;">Search Users</h2>
+                    <input type="text" id="search-input" placeholder="Search by name or username..." oninput="searchUsers()" class="search-input">
+                    <div id="search-results" class="search-results">
+                        <!-- Results populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications View -->
+            <div id="notifications-view" class="view">
+                <div class="notifications-container">
+                    <h2 style="margin-bottom: 20px;">Notifications</h2>
+                    <div id="notifications-list" class="notifications-list">
+                        <!-- Notifications populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat View -->
+            <div id="chat-view" class="view">
+                <div class="chat-container">
+                    <div class="chat-sidebar" id="chat-users-list">
+                        <!-- Users to chat with -->
+                    </div>
+                    <div class="chat-main" id="chat-main-area" style="display: none;">
+                        <div class="chat-header" id="chat-header">
+                            <!-- Chatting with info -->
+                        </div>
+                        <div class="chat-messages" id="chat-messages">
+                            <!-- Message history -->
+                        </div>
+                        <div class="chat-input-area">
+                            <input type="text" id="chat-input" placeholder="Message...">
+                            <button onclick="sendMessage()"><i class="fa-regular fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                    <div class="chat-main empty-chat-state" id="empty-chat-state">
+                        <i class="fa-regular fa-paper-plane" style="font-size: 64px; margin-bottom: 16px;"></i>
+                        <h3>Your Messages</h3>
+                        <p style="color: var(--text-muted);">Select a friend to start chatting.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
